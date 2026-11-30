@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 class ProjectsController < ApplicationController
-  before_action :set_project, only: %i[show edit update destroy]
+  before_action :set_project, only: %i[show]
 
   def index
-    @projects = Project.all
+    @projects = Project.order(:name)
   end
 
   def show; end
@@ -16,9 +16,5 @@ class ProjectsController < ApplicationController
   rescue ActiveRecord::RecordNotFound
     flash[:alert] = 'The project you were looking for could not be found.'
     redirect_to projects_path
-  end
-
-  def project_params
-    params.require(:project).permit(:name, :description)
   end
 end

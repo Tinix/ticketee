@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class CommentsController < ApplicationController
+  before_action :authenticate_user!
   before_action :set_ticket
 
   def create
@@ -8,11 +9,9 @@ class CommentsController < ApplicationController
     @comment.author = current_user
 
     if @comment.save
-      comment_notifier = CommentNotifier.new(@comment)
-      comment_notifier.notify_watchers
-      unless @ticket.watchers.exists?(current_user.id)
-        @ticket.watchers << current_user
-      end
+      CommentNotifier.new(@comment).notify_watchers
+      @ticket.watchers << current_user unless @ticket.watchers.exists?(current_user.id)
+
       flash[:notice] = 'Comment has been created.'
       redirect_to [@ticket.project, @ticket]
     else

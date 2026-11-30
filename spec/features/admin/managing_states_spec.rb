@@ -15,6 +15,7 @@ RSpec.feature 'Admin can manage states' do
       click_link 'Make Default'
     end
 
-    expect(page).to have_content " 'New' is now the default state."
+    expect(page).to have_content "'New' is now the default state."
+    expect(state.reload).to be_default
   end
 end

@@ -2,7 +2,7 @@
 
 class Project < ApplicationRecord
   # Associations
-  has_many :tickets, dependent: :delete_all
+  has_many :tickets, dependent: :destroy
 
   # Validations
   validates :name, presence: true

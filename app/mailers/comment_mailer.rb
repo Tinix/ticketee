@@ -7,7 +7,7 @@ class CommentMailer < ApplicationMailer
     @ticket = @comment.ticket
     @project = @ticket.project
 
-    subject = "#@project.name} - #@ticket.name}"
+    subject = "[Ticketee] #{@project.name} - #{@ticket.name}"
     mail(to: @user.email, subject: subject)
   end
 end

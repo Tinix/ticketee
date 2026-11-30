@@ -11,10 +11,12 @@
 require 'rails_helper'
 
 RSpec.feature 'Users can delete tickets' do
+  let(:user) { FactoryBot.create(:user) }
   let(:project) { FactoryBot.create(:project) }
-  let(:ticket) { FactoryBot.create(:ticket, project: project) }
+  let(:ticket) { FactoryBot.create(:ticket, project: project, author: user) }
 
   before do
+    login_as(user)
     visit project_ticket_path(project, ticket)
   end
 

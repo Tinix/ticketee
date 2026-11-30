@@ -1,32 +1,55 @@
-<table class="attributes">
-  <tr>
-    <th>Author</th>
-    <td><%= @ticket.author.email %></td>
-  </tr>
-  <tr>
-    <th>Created:</th>
-    <td><%= time_ago_in_words(@ticket.created_at) %> ago</td>
-  </tr>
-</table>
-
-<hr>
-
 <div class="ticket">
-	<header>
-		<h1><%= @project.name %></h1>
-	</header>
-	<header>
+  <header>
+    <h1><%= @project.name %></h1>
+  </header>
+
+  <header>
     <h2><%= @ticket.name %></h2>
 
-    <ul class="actions">
-      <li><%= link_to "Edit Ticket", [:edit, @project, @ticket] %></li>
-      <li><%= link_to "Delete Ticket", [@project, @ticket], method: :delete,
-        data: { confirm: "Are you sure you want to delete this ticket?" }%></li>
-    </ul>
-	</header>
+    <% if user_signed_in? %>
+      <ul class="actions">
+        <li><%= link_to "Edit Ticket", [:edit, @project, @ticket] %></li>
+        <li><%= link_to "Delete Ticket", [@project, @ticket], method: :delete,
+          data: { confirm: "Are you sure you want to delete this ticket?" } %></li>
+      </ul>
+    <% end %>
+  </header>
+
+  <table class="attributes">
+    <tr>
+      <th>Author:</th>
+      <td><%= @ticket.author.email %></td>
+    </tr>
+    <tr>
+      <th>Created:</th>
+      <td><%= time_ago_in_words(@ticket.created_at) %> ago</td>
+    </tr>
+    <% if @ticket.state.present? %>
+      <tr>
+        <th>State:</th>
+        <td><%= render @ticket.state %></td>
+      </tr>
+    <% end %>
+    <% if @ticket.tags.any? %>
+      <tr>
+        <th>Tags:</th>
+        <td class="tags"><%= render @ticket.tags %></td>
+      </tr>
+    <% end %>
+    <tr>
+      <th>Watchers:</th>
+      <td class="watchers">
+        <%= toggle_watching_button(@ticket) if user_signed_in? %>
+        <%= @ticket.watchers.map(&:email).to_sentence %>
+      </td>
+    </tr>
+  </table>
+
+  <hr>
 
   <%= simple_format(@ticket.description) %>
-  <% if @ticket.attachments.present? %>
+
+  <% if @ticket.attachments.attached? %>
     <h4>Attachment(s)</h4>
     <div class="attachments">
       <% @ticket.attachments.each do |attachment| %>
@@ -41,53 +64,25 @@
 </div>
 
 <div class="comments">
-	<header>
-		<h3>Comments</h3>
-	</header>
+  <header>
+    <h3>Comments</h3>
+  </header>
 
-	<% comments = @ticket.comments.persisted.ordered %>
+  <% comments = @ticket.comments.persisted.ordered.includes(:author, :state) %>
   <% if comments.any? %>
     <% state = nil %>
     <% comments.each do |comment| %>
-      <%= render comments %>
-      <% if comment.state != state %>
-        <%= render "state_change", previous_state: state, new_state: comment.state %>
+      <%= render "comments/comment", comment: comment %>
+      <% if comment.state && comment.state != state %>
+        <%= render "tickets/state_change", previous_state: state, new_state: comment.state %>
         <% state = comment.state %>
-      <% end  %>
-    <% end  %>
-
-	<% else %>
-		<p>There are no comments for this ticket.</p>
-	<% end %>
-
-  <%= render "comments/form", ticket: @ticket, comment: @comment %>
-</div>
-
-<div class="container">
-  <table class='attributes'>
-    ...
-    <% if @ticket.state.present? %>
-      <tr>
-        <th>State:</th>
-        <td><%= render @ticket.state %></td>
-      </tr>
+      <% end %>
     <% end %>
+  <% else %>
+    <p>There are no comments for this ticket.</p>
+  <% end %>
 
-    <% if @ticket.tags.any? %>
-      <tr>
-        <th>Tags:</th>
-        <td class="tags">
-          <%= render 'tags/tags' %>
-          <%= @ticket.tags %>
-        </td>
-      </tr>
-    <% end %>
-
-    <tr>
-      <th>Watchers:</th>
-      <td class="watchers">
-        <%= toggle_watching_button(@ticket) %>
-        <%= @ticket.watchers.map(&:email).to_sentence %>
-      </td>
-  </table>
+  <% if user_signed_in? %>
+    <%= render "comments/form", ticket: @ticket, comment: @comment %>
+  <% end %>
 </div>

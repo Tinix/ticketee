@@ -20,6 +20,14 @@ class Ticket < ApplicationRecord
 
   before_create :assign_default_state
 
+  def tag_names=(names)
+    self.tags = names.to_s.split(',').map(&:strip).reject(&:blank?).uniq.map do |name|
+      Tag.find_or_initialize_by(name: name)
+    end
+  end
+
+  private
+
   def assign_default_state
     self.state ||= State.default
   end
