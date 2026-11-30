@@ -17,10 +17,10 @@ module Admin
     def edit; end
 
     def create
-      @user = User.create(user_params)
+      @user = User.new(user_params)
 
       if @user.save
-        flash[:notice] = ' User has been created.'
+        flash[:notice] = 'User has been created.'
         redirect_to admin_users_path
       else
         flash.now[:alert] = 'User has not been created.'

@@ -23,7 +23,7 @@ a.new {
 	@extend .btn, .btn-success;
 	&:before {
 		font-family: "FontAwesome";
-		@extend .fa-plus;
+		content: "\f067"; // fa-plus
 		padding-right: 0.5em;
 	}
 }
@@ -32,7 +32,7 @@ a.edit {
 	@extend .btn, .btn-primary;
 	&:before {
 		font-family: "FontAwesome";
-		@extend .fa-pencil;
+		content: "\f040"; // fa-pencil
 		padding-right: 0.5em;
 	}
 }
@@ -40,7 +40,7 @@ a.delete {
 	@extend .btn, .btn-danger;
 	&:before {
 		font-family: "FontAwesome";
-		@extend .fa-trash;
+		content: "\f1f8"; // fa-trash
 		padding-right: 0.5em;
 	}
 }
@@ -57,18 +57,18 @@ a.delete {
 a.new {
 	@extend .btn-success;
 	&:before {
-		@extend .fa-plus;
+		content: "\f067"; // fa-plus
 	}
 }
 a.edit {
 	@extend .btn-primary;
 	&:before {
-		@extend .fa-pencil;
+		content: "\f040"; // fa-pencil
 	}
 }
 a.delete {
 	@extend .btn-danger;
 	&:before {
-		@extend .fa-trash;
+		content: "\f1f8"; // fa-trash
 	}
 }

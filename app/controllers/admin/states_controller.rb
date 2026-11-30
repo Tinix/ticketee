@@ -3,7 +3,7 @@
 module Admin
   class StatesController < Admin::ApplicationController
     def index
-      @states = State.all
+      @states = State.order(:name)
     end
 
     def new
@@ -19,6 +19,14 @@ module Admin
         flash.now[:alert] = 'State has not been created.'
         render 'new'
       end
+    end
+
+    def make_default
+      @state = State.find(params[:id])
+      @state.make_default!
+
+      flash[:notice] = "'#{@state.name}' is now the default state."
+      redirect_to admin_states_path
     end
 
     private

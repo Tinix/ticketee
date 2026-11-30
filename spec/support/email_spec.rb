@@ -8,7 +8,10 @@
 #
 require 'email_spec'
 
-RSpec.configure do |config|
-  config.include EmailSpec::Helpers
-  config.include EmailSpec::Matchers
-end
+# email_spec adds its delivery helpers to EmailSpec::Helpers from an
+# ActionMailer on_load hook. Load ActionMailer first so the helpers are
+# complete before RSpec includes them (Ruby 2.7 does not propagate modules
+# included later into an already-included module).
+ActionMailer::Base
+
+require 'email_spec/rspec'

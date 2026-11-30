@@ -17,7 +17,8 @@ class Comment < ApplicationRecord
   private
 
   def set_ticket_state
-    ticket.state = state
-    ticket.save!
+    return if state.nil? || ticket.state == state
+
+    ticket.update!(state: state)
   end
 end

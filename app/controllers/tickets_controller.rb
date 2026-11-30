@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class TicketsController < ApplicationController
+  before_action :authenticate_user!, except: %i[show]
   before_action :set_project
   before_action :set_ticket, only: %i[show edit update destroy watch]
 
@@ -18,13 +19,8 @@ class TicketsController < ApplicationController
   def create
     @ticket = @project.tickets.build(ticket_params)
     @ticket.author = current_user
-
-    if params[:attachments].present?
-      @ticket.attachments.attach(params[:attachments])
-    end
-    @ticket.tags = params[:tag_names].split(",").map do |tag|
-      Tag.find_or_initialize_by(name: tag.strip)
-    end
+    @ticket.tag_names = params[:tag_names]
+    @ticket.attachments.attach(params[:attachments]) if params[:attachments].present?
 
     if @ticket.save
       flash[:notice] = 'Ticket has been created.'
@@ -37,6 +33,7 @@ class TicketsController < ApplicationController
 
   def update
     if @ticket.update(ticket_params)
+      @ticket.tag_names = params[:tag_names] if params.key?(:tag_names)
       @ticket.attachments.attach(params[:attachments]) if params[:attachments].present?
       flash[:notice] = 'Ticket has been updated.'
       redirect_to [@project, @ticket]
@@ -59,12 +56,12 @@ class TicketsController < ApplicationController
   end
 
   def watch
-    if @ticket.watchers.exists?(current_user.id) 
+    if @ticket.watchers.exists?(current_user.id)
       @ticket.watchers.destroy(current_user)
-      flash[:notice] = "You are no longer watching this ticket."
-    else 
+      flash[:notice] = 'You are no longer watching this ticket.'
+    else
       @ticket.watchers << current_user
-      flash[:notice] = "You are now watching this ticket."
+      flash[:notice] = 'You are now watching this ticket.'
     end
 
     redirect_to project_ticket_path(@ticket.project, @ticket)
@@ -81,6 +78,6 @@ class TicketsController < ApplicationController
   end
 
   def ticket_params
-    params.require(:ticket).permit(:name, :description, attachments: [])
+    params.require(:ticket).permit(:name, :description)
   end
 end
